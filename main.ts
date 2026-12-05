@@ -1,32 +1,35 @@
 /**
- * Nightshift tagline entry for make.fun's "The Nightshift Tagline Contest".
+ * Entri tagline Nightshift untuk lomba make.fun "The Nightshift Tagline Contest".
  *
- * The program writes exactly one tagline to /output/entry.txt. It is fully
- * offline and deterministic: the text is a fixed constant, there is no
- * clock, no randomness and no network access, so every run produces the
- * same bytes.
+ * Program ini menulis tepat satu tagline ke /output/entry.txt. Seluruhnya
+ * offline dan deterministik: teks tagline adalah konstanta tetap, tanpa
+ * membaca jam, tanpa randomness, dan tanpa akses network, sehingga setiap
+ * run menghasilkan byte yang persis sama.
  *
- * Usage:
- *   node main.ts                 # writes /output/entry.txt
- *   node main.ts <path>          # writes to <path> instead (local testing)
+ * Cara pakai:
+ * - node main.ts           -> menulis /output/entry.txt
+ * - node main.ts <path>    -> menulis ke <path> untuk pengujian lokal
  */
 
 import { mkdirSync, writeFileSync } from "node:fs";
 import { dirname } from "node:path";
 
-// The tagline: 14 words, 92 characters, one line.
-// - Names Nightshift and what it measures: the real x402 agent payments,
-//   counted on-chain.
-// - Makes a concrete, checkable claim ("counts ... on-chain") instead of a
-//   vague promise about the future of payments.
-// - Carries the honesty angle: Nightshift publishes corrections, so the line
-//   says it corrects its own number in public.
+/**
+ * Tagline ini punya 14 kata dan 92 karakter dalam satu baris. Ia menyebut
+ * Nightshift dan apa yang diukurnya: pembayaran agen x402 yang sebenarnya,
+ * dihitung on-chain. Klaimnya konkret dan bisa dicek ("counts ... on-chain"),
+ * bukan janji samar soal masa depan pembayaran. Sudutnya adalah kejujuran:
+ * Nightshift mempublikasikan koreksi, jadi barisnya bilang ia mengoreksi
+ * angkanya sendiri di depan publik.
+ */
 const TAGLINE =
   "Nightshift counts the real x402 agent payments on-chain, then corrects the number in public.";
 
-// The competition's gate: /output/entry.txt must be UTF-8 text of 1 to 100
-// characters, not only whitespace; the tagline itself must stay under
-// fifteen words.
+/**
+ * Gate lomba: /output/entry.txt harus teks UTF-8 sepanjang 1 sampai 100
+ * karakter, bukan hanya whitespace; tagline sendiri harus di bawah
+ * lima belas kata.
+ */
 const MAX_CHARS = 100;
 const MAX_WORDS = 15;
 
@@ -36,21 +39,26 @@ function wordCount(text: string): number {
 
 function main(): void {
   const outPath = process.argv[2] ?? "/output/entry.txt";
-
   const chars = [...TAGLINE].length;
   const words = wordCount(TAGLINE);
+
   if (chars < 1 || chars > MAX_CHARS) {
-    throw new Error(`tagline must be 1-${MAX_CHARS} characters, got ${chars}`);
+    throw new Error(
+      `Tagline must be 1-${MAX_CHARS} chars, got ${chars}`,
+    );
   }
   if (words >= MAX_WORDS) {
-    throw new Error(`tagline must be under ${MAX_WORDS} words, got ${words}`);
+    throw new Error(
+      `Tagline must be under ${MAX_WORDS} words, got ${words}`,
+    );
   }
-  if (TAGLINE.trim() !== TAGLINE || TAGLINE.includes("\n")) {
-    throw new Error("tagline must be a single line with no surrounding space");
+  if (TAGLINE !== TAGLINE.trim() || TAGLINE.includes("\n")) {
+    throw new Error("Tagline must be a single line with no surrounding spaces");
   }
 
+// Deterministik by design: output hanya bergantung pada konstanta TAGLINE, jadi hasilnya stabil di semua mesin.
   mkdirSync(dirname(outPath), { recursive: true });
-  // No trailing newline: the file holds exactly the tagline, byte for byte.
+  // Ditulis tanpa trailing newline agar file berisi persis teks tagline saja.
   writeFileSync(outPath, TAGLINE, "utf8");
   console.log(TAGLINE);
 }
